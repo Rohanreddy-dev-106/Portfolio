@@ -1,63 +1,114 @@
-import { FaRobot, FaGraduationCap } from 'react-icons/fa'
-import { PERSONAL, STATS } from '../../data/portfolioData'
-import { motion } from 'framer-motion'
+import { useLanguage } from '../../i18n/LanguageContext'
+import RetroWindow from '../ui/RetroWindow'
 import styles from './About.module.css'
 
 export default function About() {
-  const fadeUp = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' } }
-  }
+  const { t } = useLanguage()
+  const { paragraphs } = t.about
+  const wordCount = paragraphs.join(' ').trim().split(/\s+/).filter(Boolean).length
 
   return (
     <section id="about" className={styles.section}>
       <div className="container">
-        <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
-          <p className="section-label">01 · About Me</p>
-          <h2 className="section-title">Who I Am</h2>
-        </motion.div>
+        <hr className="double-rule" />
 
-        <div className={styles.grid}>
-          {/* Text side */}
-          <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
-            {PERSONAL.about.map((para, i) => (
-              <p key={i} className={styles.para}>{para}</p>
-            ))}
+        <div className={styles.body}>
+          <div className="section-header">
+            <span className="section-number">{t.about.sectionNumber}</span>
+            <h2 className="section-title">{t.about.sectionTitle}</h2>
+          </div>
 
-            {/* Learning badge */}
-            <div className={styles.learningBadge}>
-              <span className={styles.learningIcon}><FaRobot /></span>
-              <div>
-                <div className={styles.learningTitle}>Currently Learning</div>
-                <div className={styles.learningDesc}>
-                  AI Engineering — Machine Learning · Deep Learning · NLP
-                </div>
+          <RetroWindow
+            title={t.about.fileName}
+            meta={t.about.meta}
+            className={styles.window}
+            bodyClassName={styles.windowBody}
+            label={t.about.docTitle}
+          >
+            <div className={styles.document}>
+              <div className={styles.menuBar} aria-hidden="true">
+                {t.about.menus.map((item) => (
+                  <span key={item} className={styles.menuItem}>
+                    {item}
+                  </span>
+                ))}
               </div>
-            </div>
 
-            {/* Education */}
-            <div className={styles.education}>
-              <div className={styles.eduRow}>
-                <span className={styles.eduIcon}><FaGraduationCap /></span>
-                <div>
-                  <div className={styles.eduTitle}>B.Tech — Computer Science</div>
-                  <div className={styles.eduSub}>
-                    {PERSONAL.college} &nbsp;·&nbsp; 2026 &nbsp;·&nbsp; CGPA {PERSONAL.cgpa}
+              <div
+                className={styles.toolBar}
+                role="toolbar"
+                aria-label={t.about.toolbarLabel}
+                aria-hidden="true"
+              >
+                <span className={styles.picker}>
+                  <span className={styles.pickerValue}>{t.about.fontLabel}</span>
+                  <span className={styles.pickerCaret} aria-hidden="true">
+                    ▾
+                  </span>
+                </span>
+                <span className={`${styles.picker} ${styles.sizePicker}`}>
+                  <span className={styles.pickerValue}>{t.about.sizeLabel}</span>
+                  <span className={styles.pickerCaret} aria-hidden="true">
+                    ▾
+                  </span>
+                </span>
+
+                <span className={styles.toolDivider} aria-hidden="true" />
+
+                <span className={`${styles.toolBtn} ${styles.toolBold}`}>B</span>
+                <span className={`${styles.toolBtn} ${styles.toolItalic}`}>I</span>
+                <span className={`${styles.toolBtn} ${styles.toolUnderline}`}>U</span>
+
+                <span className={styles.toolDivider} aria-hidden="true" />
+
+                <span className={styles.toolBtn}>≡</span>
+                <span className={styles.toolBtn}>☰</span>
+                <span className={styles.toolBtn}>≣</span>
+
+                <span className={styles.toolDivider} aria-hidden="true" />
+
+                <span className={styles.toolBtn}>•</span>
+                <span className={`${styles.toolBtn} ${styles.toolNumber}`}>1.</span>
+              </div>
+
+              <div className={styles.ruler} aria-hidden="true" />
+
+              <div className={styles.docViewport}>
+                <article
+                  className={styles.page}
+                  role="document"
+                  aria-label={t.about.docTitle}
+                >
+                  <header className={styles.docHead}>
+                    <span className={styles.docKicker}>{t.about.sectionNumber}</span>
+                    <h3 className={styles.docTitle}>{t.about.docTitle}</h3>
+                    <span className={styles.docByline}>{t.about.docByline}</span>
+                  </header>
+
+                  <div className={styles.prose}>
+                    {paragraphs.map((para, index) => (
+                      <p key={index} className={styles.para}>
+                        {para}
+                        {index === paragraphs.length - 1 && (
+                          <span className={styles.caret} aria-hidden="true" />
+                        )}
+                      </p>
+                    ))}
                   </div>
-                </div>
+                </article>
+              </div>
+
+              <div className={styles.statusBar}>
+                <span>
+                  {t.about.pageLabel} 1 / 1
+                </span>
+                <span className={styles.statusWords}>
+                  {wordCount} {t.about.wordsLabel}
+                </span>
+                <span className={styles.statusReadOnly}>{t.about.readOnly}</span>
               </div>
             </div>
-          </motion.div>
-
-          {/* Stats grid */}
-          <motion.div className={styles.statsGrid} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
-            {STATS.map((s) => (
-              <div key={s.label} className={styles.statCard}>
-                <div className={styles.statNum}>{s.num}</div>
-                <div className={styles.statLabel}>{s.label}</div>
-              </div>
-            ))}
-          </motion.div>
+          </RetroWindow>
         </div>
       </div>
     </section>

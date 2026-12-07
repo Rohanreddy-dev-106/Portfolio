@@ -1,0 +1,769 @@
+/* ─── Retro 80s/90s browser window (site paper/window system) ────── */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  background: rgba(34, 30, 19, 0.45);
+}
+
+.window {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 1301;
+  display: flex;
+  flex-direction: column;
+  width: min(800px, calc(100vw - 24px));
+  height: min(640px, calc(100dvh - 40px));
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--chrome);
+  box-shadow: 5px 5px 0 var(--bevel);
+  font-family: var(--ff-mono);
+  color: var(--ink);
+  animation: windowIn 0.18s ease-out both;
+}
+
+@keyframes windowIn {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.windowMaximized {
+  left: 10px;
+  top: 10px;
+  width: auto;
+  height: auto;
+  inset: 10px;
+  transform: none;
+}
+
+/* ─── Title bar (matches .windowBar in the site system) ─────────── */
+.titleBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 5px 6px 5px 10px;
+  background: linear-gradient(180deg, var(--title-a) 0%, var(--title-b) 55%, var(--title-c) 100%);
+  border-bottom: 2px solid var(--ink);
+  color: var(--title-ink);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.titleBar:active {
+  cursor: grabbing;
+}
+
+/* Four-pane window glyph, same mark as the site window titles */
+.titleGlyph {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  background-image:
+    linear-gradient(var(--title-ink), var(--title-ink)),
+    linear-gradient(var(--title-ink), var(--title-ink)),
+    linear-gradient(var(--title-ink), var(--title-ink)),
+    linear-gradient(var(--title-ink), var(--title-ink));
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+  background-position: 0 0, 5px 0, 0 5px, 5px 5px;
+  box-shadow: inset 0 0 0 1px var(--title-c);
+  transform: skewY(-3deg);
+}
+
+.titleText {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.titleControls {
+  display: flex;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+/* Caption buttons, same chrome as the site .windowCtrl buttons */
+.titleBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: linear-gradient(180deg, var(--chrome-hi), var(--chrome));
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.55),
+    inset -1px -1px 0 rgba(34, 30, 19, 0.25);
+  color: var(--ink);
+  font-family: var(--ff-mono);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  transition: filter 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.titleBtn:hover {
+  filter: brightness(1.06);
+}
+
+.titleBtn:active,
+.titleBtn[aria-pressed='true'] {
+  transform: translateY(1px);
+  box-shadow: inset 1px 1px 0 rgba(34, 30, 19, 0.3),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.titleBtnMinMax {
+  flex: 0 0 auto;
+}
+
+.titleBtnClose {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ─── Toolbar ─────────────────────────────────────────────────────── */
+.toolbar {
+  display: flex;
+  align-items: flex-start;
+  flex: 0 0 auto;
+  gap: 1px;
+  padding: 4px 8px 2px;
+  border-bottom: 1px solid var(--rule);
+  background: linear-gradient(180deg, var(--chrome-hi), var(--chrome));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.toolDivider {
+  flex: 0 0 auto;
+  width: 1px;
+  align-self: stretch;
+  margin: 4px 5px;
+  background: var(--chrome-lo);
+  box-shadow: 1px 0 0 var(--chrome-hi);
+}
+
+.toolBtn,
+.toolBtnBack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 3px 7px 2px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--ff-mono);
+  cursor: pointer;
+}
+
+.toolBtn:hover:not(:disabled),
+.toolBtnBack:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--chrome-hi), var(--chrome));
+  border-color: var(--chrome-lo);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.toolBtn:active:not(:disabled),
+.toolBtnBack:active:not(:disabled),
+.toolBtn[aria-pressed='true'] {
+  background: var(--chrome);
+  border-color: var(--chrome-lo);
+  box-shadow: inset 1px 1px 0 var(--chrome-lo),
+    inset -1px -1px 0 var(--chrome-hi);
+}
+
+.toolBtn:disabled,
+.toolBtnBack:disabled {
+  opacity: 0.45;
+  cursor: default;
+  filter: grayscale(0.7);
+}
+
+.toolIcon {
+  display: inline-flex;
+  width: 21px;
+  height: 21px;
+}
+
+.toolIconBack {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+}
+
+.toolIcon svg,
+.toolIconBack svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.toolLabel {
+  font-size: 8.5px;
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.toolBtnBack {
+  padding: 1px 8px 2px;
+}
+
+.toolBtnBack .toolLabel {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.toolWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.historyMenu {
+  position: fixed;
+  z-index: 1400;
+  min-width: 210px;
+  max-width: calc(100vw - 16px);
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 3px;
+  border: 1px solid var(--ink);
+  background: #FDFDF8;
+  box-shadow: 3px 3px 0 var(--bevel);
+}
+
+.historyItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 18px 5px 12px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--ff-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+
+.historyItem:hover {
+  background: var(--accent);
+  color: var(--title-ink);
+}
+
+.historyItemCurrent {
+  font-weight: 700;
+}
+
+.historyMarker {
+  flex: 0 0 12px;
+  text-align: center;
+  color: var(--accent);
+}
+
+.historyItem:hover .historyMarker {
+  color: var(--title-ink);
+}
+
+.historyLabel {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ─── Address bar ─────────────────────────────────────────────────── */
+.addressRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--chrome);
+}
+
+.addressLabel {
+  flex: 0 0 auto;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.addressIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+}
+
+.addressIcon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.addressInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 21px;
+  padding: 1px 6px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--bg);
+  box-shadow: inset 1px 1px 0 var(--bevel),
+    inset -1px -1px 0 var(--chrome-hi);
+  color: var(--ink);
+  font-family: var(--ff-mono);
+  font-size: 11px;
+}
+
+.addressInput:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+.goBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding: 3px 9px 3px 5px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: linear-gradient(180deg, var(--chrome-hi), var(--chrome));
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.55),
+    inset -1px -1px 0 rgba(34, 30, 19, 0.25), 2px 2px 0 rgba(34, 30, 19, 0.22);
+  color: var(--ink);
+  font-family: var(--ff-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.goBtn:hover {
+  filter: brightness(1.06);
+}
+
+.goBtn:active {
+  transform: translateY(1px);
+  box-shadow: inset 1px 1px 0 rgba(34, 30, 19, 0.3),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.goIcon {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+}
+
+.goIcon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.goLabel {
+  line-height: 1;
+}
+
+/* ─── Links bar ───────────────────────────────────────────────────── */
+.linksBar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--ink);
+  background: var(--panel);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.linksBar::-webkit-scrollbar {
+  display: none;
+}
+
+.linksLabel {
+  flex: 0 0 auto;
+  margin-right: 4px;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.linkBtn {
+  flex: 0 0 auto;
+  padding: 2px 9px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--ff-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.linkBtn:hover {
+  color: var(--accent-hover);
+}
+
+.linkBtnActive {
+  border-color: var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: inset 1px 1px 0 var(--bevel),
+    inset -1px -1px 0 var(--chrome-hi);
+}
+
+/* ─── Find bar ────────────────────────────────────────────────────── */
+.findBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--panel);
+}
+
+.findIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+}
+
+.findIcon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.findInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 21px;
+  padding: 1px 6px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--bg);
+  box-shadow: inset 1px 1px 0 var(--bevel),
+    inset -1px -1px 0 var(--chrome-hi);
+  color: var(--ink);
+  font-family: var(--ff-mono);
+  font-size: 11px;
+}
+
+.findInput:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+.smallBtn {
+  flex: 0 0 auto;
+  padding: 3px 10px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: linear-gradient(180deg, var(--chrome-hi), var(--chrome));
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.55),
+    inset -1px -1px 0 rgba(34, 30, 19, 0.25);
+  color: var(--ink);
+  font-family: var(--ff-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.smallBtn:hover {
+  filter: brightness(1.06);
+}
+
+.smallBtn:active {
+  transform: translateY(1px);
+  box-shadow: inset 1px 1px 0 rgba(34, 30, 19, 0.3),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* ─── Page content (aged paper, like the rest of the site) ────────── */
+.contentWrap {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.contentScroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.errorPage {
+  max-width: 560px;
+  padding: 34px 30px;
+}
+
+.errorTitle {
+  margin: 0 0 12px;
+  font-family: var(--ff-serif);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.errorBody {
+  margin: 0 0 10px;
+  font-family: var(--ff-serif);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink-muted);
+}
+
+.errorAddress {
+  margin: 0 0 18px;
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.errorBack {
+  padding: 5px 14px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: linear-gradient(180deg, var(--chrome-hi), var(--chrome));
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.55),
+    inset -1px -1px 0 rgba(34, 30, 19, 0.25), 2px 2px 0 rgba(34, 30, 19, 0.22);
+  color: var(--ink);
+  font-family: var(--ff-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.errorBack:hover {
+  filter: brightness(1.06);
+}
+
+.errorBack:active {
+  transform: translateY(1px);
+  box-shadow: inset 1px 1px 0 rgba(34, 30, 19, 0.3),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* ─── Status bar ──────────────────────────────────────────────────── */
+.statusBar {
+  display: flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  background: linear-gradient(180deg, var(--chrome-hi), var(--chrome));
+  border-top: 1px solid var(--ink);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.statusSeg {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-right: 1px solid var(--rule);
+  box-shadow: inset 1px 0 0 var(--chrome-hi);
+  white-space: nowrap;
+}
+
+.statusSeg:last-child {
+  border-right: none;
+}
+
+.statusMessage {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statusZoneIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+}
+
+.statusZoneIcon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.progressTrack {
+  display: block;
+  width: 104px;
+  height: 11px;
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  box-shadow: inset 1px 1px 0 var(--bevel),
+    inset -1px -1px 0 var(--chrome-hi);
+}
+
+.progressFill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: repeating-linear-gradient(
+    to right,
+    var(--accent) 0 7px,
+    transparent 7px 9px
+  );
+  transition: width 0.3s ease;
+}
+
+.progressFillActive {
+  animation: progressSlide 0.65s ease-out both;
+}
+
+@keyframes progressSlide {
+  from {
+    width: 8%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+/* ─── Minimized window chip (title-bar style) ─────────────────────── */
+.taskbarBtn {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 1301;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 5px 12px 5px 9px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: linear-gradient(180deg, var(--title-a) 0%, var(--title-b) 55%, var(--title-c) 100%);
+  box-shadow: 3px 3px 0 var(--bevel);
+  color: var(--title-ink);
+  font-family: var(--ff-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  animation: taskbarIn 0.18s ease-out both;
+}
+
+@keyframes taskbarIn {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.taskbarBtn:hover {
+  filter: brightness(1.08);
+}
+
+.taskbarBtn:active {
+  transform: translateX(-50%) translateY(1px);
+}
+
+/* ─── Small screens ───────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .window {
+    width: calc(100vw - 12px);
+    height: calc(100dvh - 20px);
+  }
+
+  .windowMaximized {
+    inset: 6px;
+  }
+
+  .toolLabel {
+    display: none;
+  }
+
+  .toolBtnBack .toolLabel {
+    display: block;
+  }
+
+  .toolIconBack {
+    width: 28px;
+    height: 28px;
+  }
+
+  .addressLabel {
+    display: none;
+  }
+
+  .progressTrack {
+    width: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window,
+  .taskbarBtn,
+  .progressFillActive {
+    animation: none;
+  }
+}

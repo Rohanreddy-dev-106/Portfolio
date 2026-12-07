@@ -1,114 +1,104 @@
-import { motion } from 'framer-motion'
 import { PERSONAL } from '../../data/portfolioData'
+import { useLanguage } from '../../i18n/LanguageContext'
+import RetroWindow from '../ui/RetroWindow'
 import styles from './Hero.module.css'
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.15 }
-  }
-}
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' } }
-}
-
 export default function Hero() {
+  const { t } = useLanguage()
+
   const scrollTo = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
   }
 
   return (
-    <section id='hero' className={styles.hero}>
-      {/* Background glow */}
-      <div className={styles.glow} aria-hidden='true' />
-      <div className={styles.gridLines} aria-hidden='true' />
-
-      <motion.div
-        className={`container ${styles.content}`}
-        variants={containerVariants}
-        initial='hidden'
-        whileInView='visible'
-        viewport={{ once: true, amount: 0.2 }}>
-        <div className={styles.textContent}>
-          {/* Badge */}
-          <motion.div variants={itemVariants} className={styles.badge}>
-            <span className={styles.badgeDot} />
-            Available for Internships &amp; Full-time Roles
-          </motion.div>
-
-          {/* Name */}
-          <motion.h1 variants={itemVariants} className={styles.name}>
-            Tekulapally Sai{" "}
-            <span className={styles.nameAccent}>Rohan Reddy</span>
-          </motion.h1>
-
-          {/* Role */}
-          <motion.p variants={itemVariants} className={styles.role}>
-            Full-Stack MERN Developer &nbsp;·&nbsp; B.Tech CS '26
-          </motion.p>
-
-          {/* Description */}
-          <motion.p variants={itemVariants} className={styles.desc}>
-            Building scalable backend systems, secure REST APIs, and
-            performance-optimized web applications. Expanding into&nbsp;
-            <span className={styles.descAccent}>
-              AI Engineering — ML · DL · NLP
-            </span>
-            .
-          </motion.p>
-
-          {/* CTAs */}
-          <motion.div variants={itemVariants} className={styles.ctas}>
-            <button
-              className='btn-primary'
-              onClick={() => scrollTo("projects")}>
-              View Projects →
-            </button>
-            <button className='btn-ghost' onClick={() => scrollTo("contact")}>
-              Get in Touch
-            </button>
-            <a
-              href='myCV.pdf'
-              download='rohanreddycv.pdf'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='btn-ghost'>
-              Download Resume
-            </a>
-          </motion.div>
+    <section id="hero" className={`${styles.hero} reveal`}>
+      <div className="container">
+        <div className={styles.headerStrip}>
+          <span>{t.strip.header}</span>
         </div>
 
-        {/* Image */}
-        <motion.div variants={itemVariants} className={styles.imageContent}>
-          <div className={styles.imageWrapper}>
-            <img
-              src='image.png'
-              alt='Rohan Reddy'
-              className={styles.profileImage}
-            />
-            <div className={styles.imageGlow}></div>
-          </div>
-        </motion.div>
-      </motion.div>
-    </section>
-  );
-}
+        <div className={styles.grid}>
+          <div className={styles.textCol}>
+            <h1 className={styles.name}>{t.hero.name}</h1>
 
-function MetaItem({ href, label, external }) {
-  return (
-    <div className={styles.metaItem}>
-      <span className={styles.metaDot} />
-      <a
-        href={href}
-        target={external ? '_blank' : undefined}
-        rel={external ? 'noopener noreferrer' : undefined}
-        className={styles.metaLink}
-      >
-        {label}
-      </a>
-    </div>
+            <p className={styles.headline}>{t.hero.headline}</p>
+
+            <p className={styles.intro}>{t.hero.intro}</p>
+
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => scrollTo('contact')}
+              >
+                {t.hero.primaryCta}
+              </button>
+
+              <a
+                href={PERSONAL.resumeUrl}
+                download={PERSONAL.resumeFilename}
+                className="btn-secondary"
+              >
+                {t.hero.resumeCta}
+              </a>
+            </div>
+
+            <div className={styles.linksRow}>
+              <a
+                href="#projects"
+                className="doc-link"
+                onClick={(e) => {
+                  e.preventDefault()
+                  scrollTo('projects')
+                }}
+              >
+                {t.hero.projectsCta}
+              </a>
+              <span className={styles.sep} aria-hidden="true">/</span>
+              <a
+                href={PERSONAL.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="doc-link"
+              >
+                {t.hero.githubLabel}
+              </a>
+              <span className={styles.sep} aria-hidden="true">/</span>
+              <a
+                href={PERSONAL.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="doc-link"
+              >
+                {t.hero.linkedinLabel}
+              </a>
+            </div>
+          </div>
+
+          <figure className={styles.figureCol}>
+            <RetroWindow
+              title="PORTRAIT.BMP"
+              meta={t.hero.meta}
+              className={styles.frameWindow}
+              bodyClassName={styles.frameBody}
+              controls={false}
+            >
+              <div className={styles.frame}>
+                <img
+                  src={PERSONAL.photoUrl}
+                  alt={t.hero.photoAlt}
+                  className={styles.portrait}
+                  loading="eager"
+                />
+                <span className={styles.scan} aria-hidden="true" />
+              </div>
+            </RetroWindow>
+            <figcaption className={styles.caption}>
+              {t.hero.figureCaption}
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
   )
 }

@@ -1,142 +1,156 @@
-import { FaEnvelope, FaPhone, FaLinkedin, FaGithub, FaCheckCircle, FaTimesCircle } from 'react-icons/fa'
 import { PERSONAL } from '../../data/portfolioData'
+import { useLanguage } from '../../i18n/LanguageContext'
 import { useContactForm } from '../../hooks/useContactForm'
-import { motion } from 'framer-motion'
+import RetroWindow from '../ui/RetroWindow'
 import styles from './Contact.module.css'
 
-const CONTACT_DETAILS = [
-  { icon: <FaEnvelope />, label: 'Email',    value: 'smecrohanreddy5p6@gmail.com', href: `mailto:${PERSONAL.email}` },
-  { icon: <FaPhone />, label: 'Phone',    value: '+91-7671856610',              href: `tel:${PERSONAL.phone}` },
-  { icon: <FaLinkedin />, label: 'LinkedIn', value: 'linkedin.com/in/rohanreddy', href: PERSONAL.linkedin, external: true },
-  { icon: <FaGithub />, label: 'GitHub',   value: 'Rohanreddy-dev-106',          href: PERSONAL.github,   external: true },
-]
-
 export default function Contact() {
-  const fadeUp = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' } }
-  }
-
+  const { t } = useLanguage()
   const { form: fields, status, handleChange, handleSubmit } = useContactForm()
+
+  const contactDetails = [
+    {
+      label: t.contact.emailLabel,
+      value: PERSONAL.email,
+      href: `mailto:${PERSONAL.email}`,
+    },
+    {
+      label: t.contact.linkedinLabel,
+      value: t.contact.linkedinDisplay,
+      href: PERSONAL.linkedin,
+      external: true,
+    },
+    {
+      label: t.contact.githubLabel,
+      value: t.contact.githubDisplay,
+      href: PERSONAL.github,
+      external: true,
+    },
+  ]
 
   const isSending = status === 'sending'
   const isSuccess = status === 'success'
-  const isError   = status === 'error' || (typeof status === 'object' && status?.type === 'error')
-  const errorMsg  = typeof status === 'object' ? status?.msg : 'Something went wrong. Please email me directly.'
+  const isError = status === 'error' || (typeof status === 'object' && status?.type === 'error')
+  const errorMsg = typeof status === 'object' ? status?.msg : t.contact.form.errorDefault
 
   return (
     <section id="contact" className={styles.section}>
       <div className="container">
-        <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
-          <p className="section-label">05 · Contact</p>
-          <h2 className="section-title">Get in Touch</h2>
-        </motion.div>
+        <hr className="double-rule" />
 
-        <div className={styles.wrapper}>
-          {/* Contact info */}
-          <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
-            <h3 className={styles.infoTitle}>Let's work together</h3>
-            <p className={styles.infoSub}>
-              I'm actively looking for internship and full-time opportunities in backend or
-              full-stack development. Open to collaborations, freelance work, or just a conversation.
-            </p>
+        <div className={styles.body}>
+          <div className="section-header">
+            <span className="section-number">{t.contact.sectionNumber}</span>
+            <h2 className="section-title">{t.contact.sectionTitle}</h2>
+            <p className="section-intro">{t.contact.cta}</p>
+          </div>
 
-            <div className={styles.detailList}>
-              {CONTACT_DETAILS.map((d) => (
-                <a
-                  key={d.label}
-                  href={d.href}
-                  className={styles.detail}
-                  target={d.external ? '_blank' : undefined}
-                  rel={d.external ? 'noopener noreferrer' : undefined}
-                >
-                  <div className={styles.detailIcon}>{d.icon}</div>
-                  <div>
-                    <div className={styles.detailLabel}>{d.label}</div>
-                    <div className={styles.detailValue}>{d.value}</div>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Form */}
-          <motion.div className={styles.formWrap} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
-            <div className={styles.formRow}>
-              <FormField
-                label="Name *"
-                name="name"
-                type="text"
-                placeholder="Your full name"
-                value={fields.name}
-                onChange={handleChange}
-              />
-              <FormField
-                label="Email *"
-                name="email"
-                type="email"
-                placeholder="your@email.com"
-                value={fields.email}
-                onChange={handleChange}
-              />
-            </div>
-
-            <FormField
-              label="Subject"
-              name="subject"
-              type="text"
-              placeholder="Internship Opportunity / Collaboration"
-              value={fields.subject}
-              onChange={handleChange}
-            />
-
-            <FormField
-              label="Message *"
-              name="message"
-              type="textarea"
-              placeholder="Tell me about the opportunity or project..."
-              value={fields.message}
-              onChange={handleChange}
-              rows={5}
-            />
-
-            {/* Status messages */}
-            {isSuccess && (
-              <div className={`${styles.statusMsg} ${styles.success}`}>
-                <FaCheckCircle /> &nbsp;Message sent! I'll get back to you soon.
-              </div>
-            )}
-            {isError && (
-              <div className={`${styles.statusMsg} ${styles.error}`}>
-                <FaTimesCircle /> &nbsp;{errorMsg}
-              </div>
-            )}
-
-            <button
-              className={styles.submitBtn}
-              onClick={handleSubmit}
-              disabled={isSending}
-              type="button"
+          <div className={styles.grid}>
+            <RetroWindow
+              title="CONTACTS.INI"
+              meta={t.contact.contactsMeta}
+              bodyClassName={styles.channelsBody}
             >
-              {isSending ? (
-                <><span className={styles.spinner} /> Sending…</>
-              ) : (
-                'Send Message →'
-              )}
-            </button>
-          </motion.div>
+              <dl className={styles.channels}>
+                {contactDetails.map((d) => (
+                  <div key={d.label} className={styles.channelRow}>
+                    <dt className={styles.channelLabel}>{d.label}</dt>
+                    <dd className={styles.channelVal}>
+                      <a
+                        href={d.href}
+                        className="doc-link"
+                        target={d.external ? '_blank' : undefined}
+                        rel={d.external ? 'noopener noreferrer' : undefined}
+                      >
+                        {d.value}
+                      </a>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </RetroWindow>
+
+            <RetroWindow
+              title={t.contact.formHeading}
+              meta="SMTP"
+              bodyClassName={styles.formBody}
+            >
+              <form className={styles.formWrap} onSubmit={handleSubmit} noValidate>
+                <div className={styles.formRow}>
+                  <FormField
+                    id="contact-name"
+                    label={t.contact.form.nameLabel}
+                    name="name"
+                    type="text"
+                    placeholder={t.contact.form.namePlaceholder}
+                    value={fields.name}
+                    onChange={handleChange}
+                  />
+                  <FormField
+                    id="contact-email"
+                    label={t.contact.form.emailLabel}
+                    name="email"
+                    type="email"
+                    placeholder={t.contact.form.emailPlaceholder}
+                    value={fields.email}
+                    onChange={handleChange}
+                  />
+                </div>
+
+                <FormField
+                  id="contact-subject"
+                  label={t.contact.form.subjectLabel}
+                  name="subject"
+                  type="text"
+                  placeholder={t.contact.form.subjectPlaceholder}
+                  value={fields.subject}
+                  onChange={handleChange}
+                />
+
+                <FormField
+                  id="contact-message"
+                  label={t.contact.form.messageLabel}
+                  name="message"
+                  type="textarea"
+                  placeholder={t.contact.form.messagePlaceholder}
+                  value={fields.message}
+                  onChange={handleChange}
+                  rows={4}
+                />
+
+                {isSuccess && (
+                  <div className={`${styles.statusMsg} ${styles.success}`} role="status">
+                    {t.contact.form.success}
+                  </div>
+                )}
+
+                {isError && (
+                  <div className={`${styles.statusMsg} ${styles.error}`} role="alert">
+                    {errorMsg}
+                  </div>
+                )}
+
+                <button className="btn-primary" disabled={isSending} type="submit">
+                  {isSending ? t.contact.form.sending : t.contact.form.submit}
+                </button>
+              </form>
+            </RetroWindow>
+          </div>
         </div>
       </div>
     </section>
   )
 }
 
-function FormField({ label, name, type, placeholder, value, onChange, rows }) {
+function FormField({ id, label, name, type, placeholder, value, onChange, rows }) {
   return (
     <div className={styles.field}>
-      <label className={styles.fieldLabel}>{label}</label>
+      <label htmlFor={id} className={styles.fieldLabel}>
+        {label}
+      </label>
       {type === 'textarea' ? (
         <textarea
+          id={id}
           name={name}
           placeholder={placeholder}
           value={value}
@@ -146,6 +160,7 @@ function FormField({ label, name, type, placeholder, value, onChange, rows }) {
         />
       ) : (
         <input
+          id={id}
           type={type}
           name={name}
           placeholder={placeholder}
