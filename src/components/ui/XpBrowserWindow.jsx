@@ -15,6 +15,7 @@ import {
   StarIcon,
   StopIcon,
 } from './xpIcons'
+import { clampWindowPosition, clampRectDelta, trapTab } from './popupWindowUtils'
 import styles from './XpBrowserWindow.module.css'
 
 const ERROR_PAGE = '__error'
@@ -54,6 +55,7 @@ export default function XpBrowserWindow({ pages, baseAddress, onClose, children 
   const windowLabels = t.window
 
   const windowRef = useRef(null)
+  const taskbarRef = useRef(null)
   const contentRef = useRef(null)
   const previouslyFocused = useRef(null)
   const dragState = useRef(null)
@@ -62,8 +64,8 @@ export default function XpBrowserWindow({ pages, baseAddress, onClose, children 
   const historyWrapRef = useRef(null)
   const historyMenuRef = useRef(null)
 
-  const [historyStack, setHistoryStack] = useState([pages[0].id])
-  const [historyIndex, setHistoryIndex] = useState(0)
+  const [history, setHistory] = useState(() => ({ stack: [pages[0].id], index: 0 }))
+  const { stack: historyStack, index: historyIndex } = history
   const [errorAddress, setErrorAddress] = useState('')
   const [loading, setLoading] = useState(false)
   const [statusOverride, setStatusOverride] = useState('')
@@ -117,16 +119,12 @@ export default function XpBrowserWindow({ pages, baseAddress, onClose, children 
     setLoading(false)
   }, [])
 
-  const pushHistory = useCallback(
-    (id) => {
-      setHistoryStack((stack) => {
-        const next = [...stack.slice(0, historyIndex + 1), id]
-        return next
-      })
-      setHistoryIndex((index) => index + 1)
-    },
-    [historyIndex],
-  )
+  const pushHistory = useCallback((id) => {
+    setHistory((prev) => ({
+      stack: [...prev.stack.slice(0, prev.index + 1), id],
+      index: prev.index + 1,
+    }))
+  }, [])
 
   const navigate = useCallback(
     (id) => {
@@ -145,21 +143,25 @@ export default function XpBrowserWindow({ pages, baseAddress, onClose, children 
   const goBack = useCallback(() => {
     if (!canGoBack) return
     setHistoryOpen(false)
-    setHistoryIndex((index) => index - 1)
+    setHistory((prev) =>
+      prev.index > 0 ? { ...prev, index: prev.index - 1 } : prev,
+    )
     startLoading()
   }, [canGoBack, startLoading])
 
   const goForward = useCallback(() => {
     if (!canGoForward) return
     setHistoryOpen(false)
-    setHistoryIndex((index) => index + 1)
+    setHistory((prev) =>
+      prev.index < prev.stack.length - 1 ? { ...prev, index: prev.index + 1 } : prev,
+    )
     startLoading()
   }, [canGoForward, startLoading])
 
   const jumpToHistory = useCallback(
     (position) => {
       setHistoryOpen(false)
-      setHistoryIndex(position)
+      setHistory((prev) => ({ ...prev, index: position }))
       startLoading()
     },
     [startLoading],
@@ -177,6 +179,24 @@ export default function XpBrowserWindow({ pages, baseAddress, onClose, children 
       previouslyFocused.current?.focus?.()
     }
   }, [])
+
+  /* ── Keep focus on the taskbar button when minimized ───────────── */
+  useEffect(() => {
+    if (minimized) taskbarRef.current?.focus()
+  }, [minimized])
+
+  /* ── Pull the window back on screen if the viewport shrinks ─────── */
+  useEffect(() => {
+    if (minimized || maximized) return undefined
+    const onResize = () => {
+      const rect = windowRef.current?.getBoundingClientRect()
+      if (!rect) return
+      const { dx, dy } = clampRectDelta(rect)
+      if (dx || dy) setOffset((current) => ({ x: current.x + dx, y: current.y + dy }))
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [minimized, maximized])
 
   /* ── Scroll lock (released while minimized) ─────────────────────── */
   useEffect(() => {
@@ -198,10 +218,14 @@ export default function XpBrowserWindow({ pages, baseAddress, onClose, children 
     if (!addressFocused) setAddressInput(currentAddress)
   }, [currentAddress, addressFocused])
 
-  /* ── Keyboard: Esc closes layers ────────────────────────────────── */
+  /* ── Keyboard: Tab stays inside the modal, Esc closes layers ───── */
   useEffect(() => {
     const onKeyDown = (event) => {
       if (minimized) return
+      if (event.key === 'Tab') {
+        trapTab(event, [windowRef.current, historyMenuRef.current])
+        return
+      }
       if (event.key === 'Escape') {
         if (historyOpen) setHistoryOpen(false)
         else if (findOpen) setFindOpen(false)
@@ -248,11 +272,15 @@ export default function XpBrowserWindow({ pages, baseAddress, onClose, children 
     if (maximized || event.button !== 0) return
     if (event.target.closest('button')) return
     setHistoryOpen(false)
+    const rect = windowRef.current?.getBoundingClientRect()
     dragState.current = {
       startX: event.clientX,
       startY: event.clientY,
       baseX: offset.x,
       baseY: offset.y,
+      startLeft: rect?.left ?? 0,
+      startTop: rect?.top ?? 0,
+      width: rect?.width ?? 0,
     }
     event.currentTarget.setPointerCapture(event.pointerId)
   }
@@ -260,14 +288,15 @@ export default function XpBrowserWindow({ pages, baseAddress, onClose, children 
   const handleTitlePointerMove = (event) => {
     const drag = dragState.current
     if (!drag) return
-    const margin = 80
-    let nextX = drag.baseX + (event.clientX - drag.startX)
-    let nextY = drag.baseY + (event.clientY - drag.startY)
-    const maxX = window.innerWidth / 2 - margin
-    const maxY = window.innerHeight / 2 - margin
-    nextX = Math.max(-maxX, Math.min(maxX, nextX))
-    nextY = Math.max(-maxY, Math.min(maxY, nextY))
-    setOffset({ x: nextX, y: nextY })
+    const clamped = clampWindowPosition(
+      drag.startLeft + (event.clientX - drag.startX),
+      drag.startTop + (event.clientY - drag.startY),
+      drag.width,
+    )
+    setOffset({
+      x: drag.baseX + (clamped.left - drag.startLeft),
+      y: drag.baseY + (clamped.top - drag.startTop),
+    })
   }
 
   const endDrag = () => {
@@ -350,6 +379,7 @@ export default function XpBrowserWindow({ pages, baseAddress, onClose, children 
   if (minimized) {
     return (
       <button
+        ref={taskbarRef}
         type="button"
         className={styles.taskbarBtn}
         onClick={() => {
@@ -368,7 +398,12 @@ export default function XpBrowserWindow({ pages, baseAddress, onClose, children 
     <div
       className={styles.backdrop}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) close()
+        // preventDefault stops the browser moving focus to <body> on
+        // mousedown, which would undo the opener-focus restore on close.
+        if (event.target === event.currentTarget) {
+          event.preventDefault()
+          close()
+        }
       }}
     >
       <div

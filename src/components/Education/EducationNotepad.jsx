@@ -3,6 +3,7 @@ import { ACADEMIC_RECORDS } from '../../data/portfolioData'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { formatDatePhrase, formatScore, formatYear } from '../../i18n/formatDate'
 import { CopyIcon, PrintIcon, InfoIcon } from '../ui/xpIcons'
+import { clampWindowPosition, clampRectDelta, trapTab } from '../ui/popupWindowUtils'
 import baseStyles from '../Skills/SkillNotepad.module.css'
 import styles from './EducationNotepad.module.css'
 
@@ -25,6 +26,9 @@ export default function EducationNotepad({ record, index, onClose, onSwitchRecor
   const copy = t.education.records[record.id]
 
   const windowRef = useRef(null)
+  const taskbarRef = useRef(null)
+  const menuBarRef = useRef(null)
+  const isFirstText = useRef(true)
   const contentRef = useRef(null)
   const previouslyFocused = useRef(null)
   const dragState = useRef(null)
@@ -76,15 +80,21 @@ export default function EducationNotepad({ record, index, onClose, onSwitchRecor
     return lines.join('\n').trim()
   }, [copy, filename, record, score, status, t, year])
 
-  // Reset the window when a different file is opened or the language switches.
+  // Reset the document (not the window chrome) when the text changes, so
+  // position/maximized/zoom survive switching to a related record.
   useEffect(() => {
     setActiveSection(-1)
-    setOffset({ x: 0, y: 0 })
-    setMaximized(false)
-    setMinimized(false)
     setAboutOpen(false)
     setOpenMenu(null)
     if (contentRef.current) contentRef.current.scrollTop = 0
+    if (isFirstText.current) {
+      isFirstText.current = false
+    } else if (document.activeElement === document.body) {
+      // Focus was on an element the new document replaced (it dropped to
+      // <body>); reclaim it. The body check avoids stealing focus on
+      // mount, where the opener button legitimately holds focus.
+      windowRef.current?.focus()
+    }
   }, [plainText])
 
   const currentSectionLabel =
@@ -101,6 +111,34 @@ export default function EducationNotepad({ record, index, onClose, onSwitchRecor
     }
   }, [])
 
+  /* ── Keep focus on the taskbar button when minimized ───────────── */
+  useEffect(() => {
+    if (minimized) taskbarRef.current?.focus()
+  }, [minimized])
+
+  /* ── Pull the window back on screen if the viewport shrinks ─────── */
+  useEffect(() => {
+    if (minimized || maximized) return undefined
+    const onResize = () => {
+      const rect = windowRef.current?.getBoundingClientRect()
+      if (!rect) return
+      const { dx, dy } = clampRectDelta(rect)
+      if (dx || dy) setOffset((current) => ({ x: current.x + dx, y: current.y + dy }))
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [minimized, maximized])
+
+  /* ── Close menus on outside click ───────────────────────────────── */
+  useEffect(() => {
+    if (!openMenu) return undefined
+    const onPointerDown = (event) => {
+      if (!menuBarRef.current?.contains(event.target)) setOpenMenu(null)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [openMenu])
+
   /* ── Scroll lock (released while minimized) ─────────────────────── */
   useEffect(() => {
     if (minimized) return undefined
@@ -115,6 +153,10 @@ export default function EducationNotepad({ record, index, onClose, onSwitchRecor
   useEffect(() => {
     const onKeyDown = (event) => {
       if (minimized) return
+      if (event.key === 'Tab') {
+        trapTab(event, [windowRef.current])
+        return
+      }
       if (event.key === 'Escape') {
         if (aboutOpen) setAboutOpen(false)
         else if (openMenu) setOpenMenu(null)
@@ -142,11 +184,15 @@ export default function EducationNotepad({ record, index, onClose, onSwitchRecor
   const handleTitlePointerDown = (event) => {
     if (maximized || event.button !== 0) return
     if (event.target.closest('button')) return
+    const rect = windowRef.current?.getBoundingClientRect()
     dragState.current = {
       startX: event.clientX,
       startY: event.clientY,
       baseX: offset.x,
       baseY: offset.y,
+      startLeft: rect?.left ?? 0,
+      startTop: rect?.top ?? 0,
+      width: rect?.width ?? 0,
     }
     event.currentTarget.setPointerCapture(event.pointerId)
   }
@@ -154,17 +200,15 @@ export default function EducationNotepad({ record, index, onClose, onSwitchRecor
   const handleTitlePointerMove = (event) => {
     const drag = dragState.current
     if (!drag) return
-    const rect = windowRef.current?.getBoundingClientRect()
-    const margin = 80
-    let nextX = drag.baseX + (event.clientX - drag.startX)
-    let nextY = drag.baseY + (event.clientY - drag.startY)
-    if (rect) {
-      const maxX = window.innerWidth / 2 - margin
-      const maxY = window.innerHeight / 2 - margin
-      nextX = Math.max(-maxX, Math.min(maxX, nextX))
-      nextY = Math.max(-maxY, Math.min(maxY, nextY))
-    }
-    setOffset({ x: nextX, y: nextY })
+    const clamped = clampWindowPosition(
+      drag.startLeft + (event.clientX - drag.startX),
+      drag.startTop + (event.clientY - drag.startY),
+      drag.width,
+    )
+    setOffset({
+      x: drag.baseX + (clamped.left - drag.startLeft),
+      y: drag.baseY + (clamped.top - drag.startTop),
+    })
   }
 
   const endDrag = () => {
@@ -302,6 +346,7 @@ export default function EducationNotepad({ record, index, onClose, onSwitchRecor
   if (minimized) {
     return (
       <button
+        ref={taskbarRef}
         type="button"
         className={baseStyles.taskbarBtn}
         onClick={() => {
@@ -320,7 +365,12 @@ export default function EducationNotepad({ record, index, onClose, onSwitchRecor
     <div
       className={baseStyles.backdrop}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) close()
+        // preventDefault stops the browser moving focus to <body> on
+        // mousedown, which would undo the opener-focus restore on close.
+        if (event.target === event.currentTarget) {
+          event.preventDefault()
+          close()
+        }
       }}
     >
       <div
@@ -387,7 +437,7 @@ export default function EducationNotepad({ record, index, onClose, onSwitchRecor
         </div>
 
         {/* ── Menu bar ── */}
-        <div className={baseStyles.menuBar}>
+        <div ref={menuBarRef} className={baseStyles.menuBar}>
           {menus.map((menu) => (
             <div key={menu.id} className={baseStyles.menuWrap}>
               <button

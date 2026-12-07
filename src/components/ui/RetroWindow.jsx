@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useLanguage } from '../../i18n/LanguageContext'
 
 export default function RetroWindow({
@@ -23,6 +23,25 @@ export default function RetroWindow({
     if (onClose) onClose()
     else setClosed(true)
   }
+
+  // While maximized the window covers the page: lock background scroll
+  // (the window body scrolls internally) and let Esc restore it.
+  useEffect(() => {
+    if (!maximized || minimized || closed) return undefined
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return
+      // A modal popup on top of this window handles Escape itself.
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return
+      setMaximized(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [maximized, minimized, closed])
 
   const handleBarDoubleClick = (event) => {
     if (!controls) return

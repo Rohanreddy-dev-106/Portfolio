@@ -148,8 +148,8 @@ export default function Education() {
       </div>
 
       {openRecord && (
+        // No key remount on switch: keeps window state (position, maximized, zoom).
         <EducationNotepad
-          key={openRecord.id}
           record={openRecord}
           index={openIndex}
           onClose={() => setOpenId(null)}
