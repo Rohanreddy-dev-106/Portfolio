@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" fill="#F1E6C4" />
-  <rect x="4" y="4" width="56" height="56" stroke="#221E13" stroke-width="2" />
-  <rect x="8" y="8" width="48" height="48" stroke="#CBBD90" stroke-width="1" />
-  <text
-    x="32"
-    y="40"
-    text-anchor="middle"
-    font-family="Georgia, serif"
-    font-size="24"
-    font-weight="600"
-    fill="#221E13"
-  >
-    SR
-  </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a80"/><stop offset="1" stop-color="#d12f16"/></linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9f381"/><stop offset="1" stop-color="#3a8c22"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#1a55cc"/></linearGradient>
+    <linearGradient id="yellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3a3"/><stop offset="1" stop-color="#e8a90b"/></linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="6" fill="#245edb"/>
+  <rect width="32" height="32" rx="6" fill="none" stroke="#ffffff" stroke-opacity=".35"/>
+  <g transform="translate(3 4) rotate(-5 13 12)">
+    <path d="M1 5l11-3v10.2L1 15.2V5Z" fill="url(#red)" stroke="#fff" stroke-width=".9"/>
+    <path d="M13.6 1.8l12.6 3.4v10l-12.6-3.2V1.8Z" fill="url(#green)" stroke="#fff" stroke-width=".9"/>
+    <path d="M1 16.8l11-2.8v10.2L1 27.2V16.8Z" fill="url(#blue)" stroke="#fff" stroke-width=".9"/>
+    <path d="M13.6 13.6l12.6 3.2v10l-12.6-3.4V13.6Z" fill="url(#yellow)" stroke="#fff" stroke-width=".9"/>
+  </g>
 </svg>

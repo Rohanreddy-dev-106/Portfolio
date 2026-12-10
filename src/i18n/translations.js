@@ -1,11 +1,13 @@
 // ─── Bilingual Translations (EN / FR) ─────────────────────────────────────────
+import { XP_TRANSLATIONS } from './xpTranslations'
 
 export const TRANSLATIONS = {
   en: {
+    ...XP_TRANSLATIONS.en,
     meta: {
-      title: 'Sai Rohan Reddy | Data Science & Machine Learning Portfolio',
+      title: 'Sai Rohan Reddy | Rohan XP Portfolio',
       description:
-        'Sai Rohan Reddy — Data Science & Machine Learning portfolio: computer vision, NLP, LLM and AI projects by a B.Tech CSE graduate (2026).',
+        'An interactive Windows XP-inspired desktop portfolio: projects, skills, resume, blog and contact for Sai Rohan Reddy, Data Science & Machine Learning.',
       ogLocale: 'en_US',
     },
     a11y: {
@@ -342,10 +344,11 @@ export const TRANSLATIONS = {
   },
 
   fr: {
+    ...XP_TRANSLATIONS.fr,
     meta: {
-      title: 'Sai Rohan Reddy | Portfolio Data Science & Machine Learning',
+      title: 'Sai Rohan Reddy | Portfolio Rohan XP',
       description:
-        'Portfolio de Sai Rohan Reddy en data science et machine learning : vision par ordinateur, NLP, LLM et projets IA (B.Tech CSE, 2026).',
+        'Un portfolio interactif sous forme de bureau Windows XP : projets, compétences, CV, blog et contact de Sai Rohan Reddy, data science et machine learning.',
       ogLocale: 'fr_FR',
     },
     a11y: {
