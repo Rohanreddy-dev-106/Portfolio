@@ -1,0 +1,94 @@
+/* 3D retro-computer entrance overlay — scoped to the intro only */
+.retro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #05060a;
+  overflow: hidden;
+}
+
+.retro-overlay.exit {
+  animation: retroFadeOut 0.42s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes retroFadeOut {
+  to { opacity: 0; }
+}
+
+.retro-overlay canvas {
+  display: block;
+  outline: none;
+}
+
+.retro-hint {
+  position: absolute;
+  left: 20px;
+  bottom: 16px;
+  margin: 0;
+  font: 12px/1.4 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(210, 225, 245, 0.42);
+  letter-spacing: 0.05em;
+  pointer-events: none;
+  user-select: none;
+}
+
+.retro-skip {
+  position: absolute;
+  right: 20px;
+  bottom: 14px;
+  background: rgba(18, 20, 30, 0.72);
+  color: #c9d4e6;
+  border: 1px solid rgba(120, 140, 170, 0.32);
+  border-radius: 999px;
+  padding: 8px 15px;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  backdrop-filter: blur(6px);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.retro-skip:hover,
+.retro-skip:focus-visible {
+  color: #fff;
+  border-color: rgba(170, 200, 240, 0.65);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retro-overlay.exit { animation-duration: 0.01s; }
+}
+
+/* loading state while the 3D chunk streams in */
+.retro-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: #05060a;
+  color: #9b9bb0;
+  font: 13px/1.5 "JetBrains Mono", ui-monospace, Menlo, monospace;
+  letter-spacing: 0.08em;
+}
+
+.retro-loading-inner { text-align: center; }
+
+.retro-loading-mark {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #8b5cf6, #c8f04a);
+  color: #0a0a0f;
+  font: 900 22px/1 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.04em;
+  animation: retroPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes retroPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(0.96); }
+}
