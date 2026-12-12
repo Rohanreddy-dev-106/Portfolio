@@ -6,24 +6,11 @@ import CRTScreen from './CRTScreen'
 
 extend({ RoundedBoxGeometry })
 
-const MONITOR_CABLE = [
-  [0.2, 0.55, -1.1],
-  [0.35, 0.22, -1.4],
-  [0.1, 0.02, -1.7],
-  [0.7, 0.02, -1.9],
-  [1.5, 0.02, -1.6],
-]
 const KEYBOARD_CABLE = [
   [0, 0.06, 0.86],
   [-0.1, 0.03, 0.5],
   [-0.28, 0.03, 0.0],
   [-0.2, 0.03, -0.6],
-]
-const MOUSE_CABLE = [
-  [1.9, 0.06, 1.2],
-  [1.7, 0.03, 0.8],
-  [1.3, 0.03, 0.1],
-  [0.9, 0.03, -0.6],
 ]
 
 function makePlasticTexture() {
@@ -473,48 +460,33 @@ export default function RetroComputerModel({ screenRef, glowRef, onScreenClick, 
       </group>
 
       {/* ============ MOUSE ============ */}
-      <group position={[1.9, 0.02, 1.2]} rotation={[0, -0.12, 0]}>
-        {/* bottom plate */}
-        <mesh position={[0, 0.015, 0]} castShadow receiveShadow material={plasticDark}>
-          <boxGeometry args={[0.16, 0.03, 0.24]} />
+      <group position={[1.9, -0.03, 1.35]} rotation={[0, -0.12, 0]}>
+        {/* mousepad */}
+        <mesh position={[0, 0.006, 0]} receiveShadow material={bezelMat}>
+          <roundedBoxGeometry args={[0.5, 0.012, 0.68, 4, 0.03]} />
         </mesh>
-        {/* main body */}
-        <mesh position={[0, 0.055, -0.01]} scale={[0.9, 0.62, 1.35]} castShadow material={plastic}>
-          <sphereGeometry args={[0.11, 28, 20]} />
+        {/* base resting on the desk */}
+        <mesh position={[0, 0.025, 0]} castShadow receiveShadow material={plasticDark}>
+          <roundedBoxGeometry args={[0.37, 0.05, 0.54, 4, 0.02]} />
         </mesh>
-        {/* left button */}
-        <mesh position={[-0.038, 0.088, 0.055]} rotation={[-0.18, 0, 0]} castShadow material={plastic}>
-          <roundedBoxGeometry args={[0.068, 0.03, 0.12, 3, 0.012]} />
-        </mesh>
-        {/* right button */}
-        <mesh position={[0.038, 0.088, 0.055]} rotation={[-0.18, 0, 0]} castShadow material={plastic}>
-          <roundedBoxGeometry args={[0.068, 0.03, 0.12, 3, 0.012]} />
+        {/* shell - half ellipsoid */}
+        <mesh position={[0, 0.045, 0]} scale={[0.72, 0.5, 1.05]} castShadow material={plastic}>
+          <sphereGeometry args={[0.25, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2]} />
         </mesh>
         {/* button seam */}
-        <mesh position={[0, 0.104, 0.06]} rotation={[-0.18, 0, 0]}>
-          <boxGeometry args={[0.006, 0.004, 0.11]} />
+        <mesh position={[0, 0.15, 0.09]} rotation={[-0.35, 0, 0]}>
+          <boxGeometry args={[0.008, 0.012, 0.22]} />
           <meshStandardMaterial color="#b8b4a4" roughness={0.8} />
         </mesh>
         {/* scroll wheel */}
-        <mesh position={[0, 0.098, 0.02]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.018, 0.018, 0.022, 16]} />
+        <mesh position={[0, 0.145, 0.1]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.034, 0.034, 0.045, 16]} />
           <meshStandardMaterial color="#3a3a40" roughness={0.55} metalness={0.1} />
-        </mesh>
-        {/* wheel slot */}
-        <mesh position={[0, 0.095, 0.02]}>
-          <boxGeometry args={[0.032, 0.012, 0.045]} />
-          <meshStandardMaterial color="#c8c4b4" roughness={0.7} />
-        </mesh>
-        {/* cable boot */}
-        <mesh position={[0, 0.05, -0.155]} rotation={[Math.PI / 2, 0, 0]} material={plasticDark}>
-          <cylinderGeometry args={[0.02, 0.026, 0.05, 12]} />
         </mesh>
       </group>
 
       {/* ============ CABLES ============ */}
-      <Cable points={MONITOR_CABLE} />
       <Cable points={KEYBOARD_CABLE} />
-      <Cable points={MOUSE_CABLE} />
     </group>
   )
 }

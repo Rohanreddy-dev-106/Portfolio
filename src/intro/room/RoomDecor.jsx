@@ -259,24 +259,30 @@ export default function RoomDecor() {
           <cylinderGeometry args={[0.1, 0.12, 0.02, 20]} />
         </mesh>
         {/* stand pole */}
-        <mesh position={[0, 0.2, 0]} material={metalMat}>
-          <cylinderGeometry args={[0.012, 0.012, 0.4, 10]} />
+        <mesh position={[0, 0.22, 0]} material={metalMat}>
+          <cylinderGeometry args={[0.012, 0.012, 0.44, 10]} />
         </mesh>
         {/* stand hook */}
-        <mesh position={[0, 0.4, 0]} rotation={[0, 0, Math.PI / 2]} material={metalMat}>
-          <cylinderGeometry args={[0.012, 0.012, 0.1, 10]} />
+        <mesh position={[0, 0.44, 0]} rotation={[0, 0, Math.PI / 2]} material={metalMat}>
+          <cylinderGeometry args={[0.012, 0.012, 0.12, 10]} />
         </mesh>
-        {/* headband */}
-        <mesh position={[0, 0.42, 0]}>
+        {/* headband resting on the hook */}
+        <mesh position={[0, 0.27, 0.015]}>
           <torusGeometry args={[0.17, 0.02, 8, 28, Math.PI]} />
           <meshStandardMaterial color="#22232a" roughness={0.5} />
         </mesh>
-        {/* earcups */}
+        {/* earcups attached at the band ends */}
         {[-0.17, 0.17].map((x) => (
-          <mesh key={x} position={[x, 0.34, 0]} rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.06, 0.075, 0.1, 14]} />
-            <meshStandardMaterial color="#2c2d35" roughness={0.6} />
-          </mesh>
+          <group key={x} position={[x, 0.27, 0.015]}>
+            <mesh rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.062, 0.07, 0.055, 16]} />
+              <meshStandardMaterial color="#2c2d35" roughness={0.6} />
+            </mesh>
+            <mesh position={[x > 0 ? -0.035 : 0.035, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.045, 0.045, 0.02, 16]} />
+              <meshStandardMaterial color="#1a1b20" roughness={0.8} />
+            </mesh>
+          </group>
         ))}
       </group>
 

@@ -8,6 +8,13 @@ let masterGain = null
 let unlocked = false
 let settings = { enabled: true, volume: 0.7 }
 
+/* Rain ambience state (3D room only). */
+let rainSource = null
+let rainGain = null
+let rainBuffer = null
+let rainMuted = false
+const RAIN_LEVEL = 0.16
+
 function applyGain() {
   if (!masterGain || !audioContext) return
   const target = settings.enabled ? settings.volume * 0.55 : 0
@@ -136,6 +143,109 @@ export function playSound(name) {
   if (!unlocked || !settings.enabled || !audioContext) return
   if (audioContext.state === 'suspended') audioContext.resume()
   SOUNDS[name]?.()
+}
+
+/*
+ * Rainfall ambience for the 3D room. No rain asset ships with the project,
+ * so the loop is synthesized once: pink-ish noise with slow gusts and
+ * scattered droplets, and the tail is crossfaded into the head so the
+ * 8-second buffer loops without a seam.
+ */
+function buildRainBuffer(ctx) {
+  const seconds = 8
+  const fadeSeconds = 1.2
+  const rate = ctx.sampleRate
+  const length = Math.floor(rate * seconds)
+  const fade = Math.floor(rate * fadeSeconds)
+  const total = length + fade
+  const buffer = ctx.createBuffer(2, length, rate)
+
+  for (let channel = 0; channel < 2; channel += 1) {
+    const raw = new Float32Array(total)
+    let b0 = 0
+    let b1 = 0
+    let b2 = 0
+    for (let i = 0; i < total; i += 1) {
+      const white = Math.random() * 2 - 1
+      b0 = 0.99765 * b0 + white * 0.099046
+      b1 = 0.963 * b1 + white * 0.2965164
+      b2 = 0.57 * b2 + white * 1.0526913
+      raw[i] = (b0 + b1 + b2 + white * 0.1848) * 0.08
+    }
+    for (let i = 0; i < total; i += 1) {
+      const t = i / rate
+      raw[i] *= 0.72 + 0.18 * Math.sin(t * 0.7 + channel * 2.1) + 0.1 * Math.sin(t * 0.23 + 1.7)
+    }
+    for (let d = 0; d < 140; d += 1) {
+      const start = Math.floor(Math.random() * (total - 2200))
+      const amp = 0.03 + Math.random() * 0.08
+      const len = 150 + Math.floor(Math.random() * 700)
+      for (let j = 0; j < len; j += 1) {
+        raw[start + j] += (Math.random() * 2 - 1) * amp * Math.exp(-j / (len * 0.3))
+      }
+    }
+    const data = buffer.getChannelData(channel)
+    for (let i = 0; i < length; i += 1) {
+      if (i < fade) {
+        const k = i / fade
+        data[i] = raw[i] * k + raw[length + i] * (1 - k)
+      } else {
+        data[i] = raw[i]
+      }
+    }
+  }
+  return buffer
+}
+
+export function startRain() {
+  if (!audioContext || !masterGain || rainSource) return
+  if (!rainBuffer) rainBuffer = buildRainBuffer(audioContext)
+  rainSource = audioContext.createBufferSource()
+  rainSource.buffer = rainBuffer
+  rainSource.loop = true
+  const highpass = audioContext.createBiquadFilter()
+  highpass.type = 'highpass'
+  highpass.frequency.value = 140
+  const lowpass = audioContext.createBiquadFilter()
+  lowpass.type = 'lowpass'
+  lowpass.frequency.value = 2400
+  rainGain = audioContext.createGain()
+  rainGain.gain.value = 0
+  rainSource.connect(highpass)
+  highpass.connect(lowpass)
+  lowpass.connect(rainGain)
+  rainGain.connect(masterGain)
+  rainSource.start()
+  rainGain.gain.setTargetAtTime(rainMuted ? 0 : RAIN_LEVEL, audioContext.currentTime, 0.8)
+}
+
+export function stopRain() {
+  if (!rainSource || !rainGain) return
+  const source = rainSource
+  const gain = rainGain
+  rainSource = null
+  rainGain = null
+  gain.gain.setTargetAtTime(0, audioContext.currentTime, 0.35)
+  window.setTimeout(() => {
+    try {
+      source.stop()
+    } catch {
+      /* already stopped */
+    }
+    source.disconnect()
+    gain.disconnect()
+  }, 1800)
+}
+
+export function setRainMuted(muted) {
+  rainMuted = Boolean(muted)
+  if (rainGain && audioContext) {
+    rainGain.gain.setTargetAtTime(rainMuted ? 0 : RAIN_LEVEL, audioContext.currentTime, 0.2)
+  }
+}
+
+export function getRainMuted() {
+  return rainMuted
 }
 
 export const SOUND_NAMES = Object.keys(SOUNDS)

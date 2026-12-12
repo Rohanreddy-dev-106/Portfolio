@@ -55,6 +55,213 @@
   outline: none;
 }
 
+.retro-audio {
+  position: absolute;
+  right: 20px;
+  bottom: 58px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: rgba(18, 20, 30, 0.72);
+  color: #c9d4e6;
+  border: 1px solid rgba(120, 140, 170, 0.32);
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.retro-audio:hover,
+.retro-audio:focus-visible {
+  color: #fff;
+  border-color: rgba(170, 200, 240, 0.65);
+  outline: none;
+}
+
+/* ── Death Note contributors page ─────────────────────────── */
+.dn-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(4, 4, 7, 0.74);
+  backdrop-filter: blur(5px);
+  animation: dnFade 0.25s ease;
+}
+
+@keyframes dnFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.dn-book {
+  display: flex;
+  width: min(720px, 94vw);
+  height: min(540px, 84vh);
+  border-radius: 6px;
+  transform-origin: 40% 60%;
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  animation: dnPop 0.38s cubic-bezier(0.2, 1.35, 0.4, 1);
+}
+
+@keyframes dnPop {
+  from { opacity: 0; transform: scale(0.82) rotate(-1.5deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.dn-spine {
+  width: 30px;
+  border-radius: 6px 0 0 6px;
+  background: linear-gradient(90deg, #050506, #17171b 55%, #0b0b0d);
+  box-shadow: inset -4px 0 8px rgba(0, 0, 0, 0.6);
+}
+
+.dn-page {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 40px 54px 26px 70px;
+  overflow-y: auto;
+  color: #1b1916;
+  font-family: Georgia, 'Times New Roman', serif;
+  border-radius: 0 6px 6px 0;
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0 33px, rgba(60, 48, 32, 0.22) 33px 34px),
+    radial-gradient(120% 90% at 20% 0%, #f3ecd8, #e7dcc2 70%, #d9cbaa);
+}
+
+.dn-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 52px;
+  width: 1px;
+  background: rgba(140, 30, 30, 0.45);
+}
+
+.dn-close {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(30, 26, 20, 0.45);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #201c17;
+  font: 20px/1 Georgia, serif;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.dn-close:hover,
+.dn-close:focus-visible {
+  background: rgba(30, 26, 20, 0.12);
+  transform: rotate(90deg);
+  outline: none;
+}
+
+.dn-title {
+  margin: 0;
+  text-align: center;
+  font: 700 40px/1.1 Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.dn-subtitle {
+  margin: 10px 0 22px;
+  text-align: center;
+  font: 700 13px/1 Georgia, serif;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: rgba(40, 32, 24, 0.8);
+}
+
+.dn-subtitle::before,
+.dn-subtitle::after {
+  content: '·';
+  margin: 0 10px;
+}
+
+.dn-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dn-entry {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 34px;
+  padding: 4px 0;
+}
+
+.dn-name {
+  font: italic 19px/1.4 Georgia, serif;
+}
+
+.dn-link {
+  flex: none;
+  padding: 3px 10px;
+  border: 1px solid rgba(20, 40, 80, 0.35);
+  border-radius: 999px;
+  color: #1c3f7a;
+  font: 600 12px/1.4 Georgia, serif;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.dn-link:hover,
+.dn-link:focus-visible {
+  background: #1c3f7a;
+  color: #f3ecd8;
+  outline: none;
+}
+
+.dn-blank {
+  height: 34px;
+}
+
+.dn-empty {
+  height: 34px;
+  font: italic 16px/34px Georgia, serif;
+  color: rgba(60, 50, 38, 0.55);
+}
+
+.dn-rules {
+  margin: 26px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(60, 48, 32, 0.3);
+}
+
+.dn-rule-line {
+  margin: 0 0 10px;
+}
+
+.dn-rule-jp {
+  display: block;
+  font: 14px/1.6 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  color: rgba(35, 28, 20, 0.85);
+}
+
+.dn-rule-en {
+  display: block;
+  font: italic 11px/1.5 Georgia, serif;
+  color: rgba(60, 50, 38, 0.6);
+  letter-spacing: 0.02em;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .retro-overlay.exit { animation-duration: 0.01s; }
 }

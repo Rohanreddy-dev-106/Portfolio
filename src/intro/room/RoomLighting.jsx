@@ -59,8 +59,8 @@ export default function RoomLighting({ reduced }) {
         shadow-camera-bottom={-6}
       />
 
-      {/* warm desk lamp */}
-      <pointLight ref={lampLight} position={[0.78, 1.75, -3.4]} intensity={9} distance={8} decay={2} color="#ffb45e" />
+      {/* warm desk lamp - aligned with the bulb */}
+      <pointLight ref={lampLight} position={[0.76, 1.34, -3.66]} intensity={6} distance={6} decay={2} color="#ffb45e" />
       {/* second paper lantern */}
       <pointLight position={[3.25, 2.9, -3.35]} intensity={1.8} distance={4} decay={2} color="#ff9a4a" />
 

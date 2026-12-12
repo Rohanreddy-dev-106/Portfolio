@@ -32,25 +32,25 @@ const WALLS = {
 
 /* Layout matches the reference image:
    - Death Note: large, center back wall behind monitor
-   - Attack on Titan: right side of back wall
+   - Evangelion: back wall right of the monitor
    - One Piece: top left back wall
    - Naruto: top left back wall (above One Piece area)
    - Demon Slayer: bottom left back wall
-   - Evangelion: bottom left back wall
    - Jujutsu Kaisen: top right wall
+   - Attack on Titan: right wall beside Jujutsu Kaisen
    - Cowboy Bebop: bottom right wall
 */
 const POSTERS = [
-  // Hero wall (back): Death Note left of the monitor, Evangelion + Attack on Titan on its right
+  // Hero wall (back): Death Note left of the monitor, Evangelion on its right
   { key: 'death_note', wall: 'back', u: -2.85, y: 2.4, w: 1.3, h: 1.95, frame: '#1a1410', tilt: 0.004 },
   { key: 'evangelion', wall: 'back', u: 0.68, y: 2.35, w: 1.0, h: 1.5, frame: '#1b1422', tilt: -0.006 },
-  { key: 'attack_on_titan', wall: 'back', u: 1.8, y: 2.35, w: 1.0, h: 1.5, frame: '#1e160f', tilt: -0.005 },
   // Left wall
   { key: 'one_piece', wall: 'left', u: -1.6, y: 2.5, w: 1.1, h: 1.65, frame: '#1e160f', tilt: 0.01 },
   { key: 'naruto', wall: 'left', u: 2.4, y: 2.0, w: 1.0, h: 1.5, frame: '#201e14', tilt: 0.012 },
   { key: 'demon_slayer', wall: 'left', u: 2.4, y: 3.6, w: 0.85, h: 1.275, frame: '#1e160f', tilt: 0.015 },
   // Right wall
   { key: 'jujutsu_kaisen', wall: 'right', u: -2.4, y: 2.4, w: 0.95, h: 1.425, frame: '#14121c', tilt: -0.008 },
+  { key: 'attack_on_titan', wall: 'right', u: -1.05, y: 2.4, w: 1.0, h: 1.5, frame: '#1e160f', tilt: -0.005 },
   { key: 'cowboy_bebop', wall: 'right', u: 2.6, y: 2.4, w: 0.95, h: 1.425, frame: '#1e170f', tilt: 0.008 },
 ]
 
