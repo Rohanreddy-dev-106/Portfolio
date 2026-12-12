@@ -1749,51 +1749,6 @@ a {
   overflow: hidden;
 }
 
-.boot-crt {
-  position: absolute;
-  inset: 0;
-  background: #030409;
-}
-
-.boot-crt canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-}
-
-.boot-crt-vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at center, transparent 42%, rgba(0, 0, 0, 0.55) 100%),
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
-  mix-blend-mode: multiply;
-}
-
-.boot-crt-hint {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 24px;
-  text-align: center;
-  font-size: 11px;
-  letter-spacing: 1px;
-  color: rgba(255, 255, 255, 0.5);
-  text-transform: uppercase;
-  animation: boot-blink 2.4s ease-in-out infinite;
-}
-
-@keyframes boot-blink {
-  0%,
-  100% {
-    opacity: 0.25;
-  }
-  50% {
-    opacity: 0.75;
-  }
-}
-
 .boot-loading {
   position: absolute;
   inset: 0;

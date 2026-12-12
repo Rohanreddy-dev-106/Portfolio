@@ -1,46 +1,11 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../i18n/LanguageContext'
 import { PERSONAL } from '../data/portfolioData'
 import XpIcon from './icons/XpIcon'
 import { playSound, unlockAudio } from './audio'
 
-const BootScene = lazy(() => import('./three/BootScene'))
-
-const CRT_MS = 2500
 const LOADING_MS = 1900
 const WELCOME_MS = 2800
-
-class BootSceneBoundary extends Component {
-  constructor(props) {
-    super(props)
-    this.state = { failed: false }
-  }
-
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-
-  componentDidCatch() {
-    this.props.onFallback?.()
-  }
-
-  render() {
-    return this.state.failed ? null : this.props.children
-  }
-}
-
-function supportsWebGL() {
-  if (typeof window === 'undefined') return false
-  try {
-    const canvas = document.createElement('canvas')
-    return Boolean(
-      window.WebGLRenderingContext &&
-        (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
-    )
-  } catch {
-    return false
-  }
-}
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -48,9 +13,7 @@ function prefersReducedMotion() {
 
 function initialStage() {
   if (prefersReducedMotion()) return 'reduced'
-  if (!supportsWebGL()) return 'loading'
-  if (window.matchMedia('(max-width: 600px)').matches) return 'loading'
-  return 'crt'
+  return 'loading'
 }
 
 export default function BootSequence({ onDone }) {
@@ -69,7 +32,6 @@ export default function BootSequence({ onDone }) {
   const advance = useCallback(() => {
     unlockAudio()
     setStage((current) => {
-      if (current === 'crt') return 'loading'
       if (current === 'loading') return 'welcome'
       if (current === 'welcome') {
         window.setTimeout(finish, 0)
@@ -81,11 +43,11 @@ export default function BootSequence({ onDone }) {
   }, [finish])
 
   useEffect(() => {
-    const durations = { crt: CRT_MS, loading: LOADING_MS, welcome: WELCOME_MS, reduced: 450 }
+    const durations = { loading: LOADING_MS, welcome: WELCOME_MS, reduced: 450 }
     const delay = durations[stage] ?? 0
     const timer = window.setTimeout(() => {
       if (stage === 'welcome' || stage === 'reduced') finish()
-      else setStage(stage === 'crt' ? 'loading' : 'welcome')
+      else setStage('welcome')
     }, delay)
     return () => window.clearTimeout(timer)
   }, [stage, finish])
@@ -118,30 +80,6 @@ export default function BootSequence({ onDone }) {
       </span>
     </span>
   )
-
-  if (stage === 'crt') {
-    return (
-      <div className="boot-screen" onPointerDown={advance} role="status" aria-live="polite">
-        <div className="boot-crt">
-          <BootSceneBoundary onFallback={() => setStage('loading')}>
-            <Suspense fallback={null}>
-              <BootScene />
-            </Suspense>
-          </BootSceneBoundary>
-          <div className="boot-crt-vignette" />
-        </div>
-        <p className="boot-crt-hint">{copy.clickToContinue ?? 'Click to continue'}</p>
-        <button
-          type="button"
-          className="boot-skip"
-          onPointerDown={(event) => event.stopPropagation()}
-          onClick={finish}
-        >
-          {copy.skip ?? 'Skip'}
-        </button>
-      </div>
-    )
-  }
 
   if (stage === 'loading') {
     return (

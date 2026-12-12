@@ -20,8 +20,9 @@ function prefersReducedMotion() {
 }
 
 /**
- * Shows the 3D Japanese-room entrance over the untouched portfolio.
- * State is intentionally in-memory only: every browser reload restarts the intro.
+ * Shows the 3D Japanese-room entrance, and only mounts the portfolio once the
+ * user enters through the monitor. State is intentionally in-memory only:
+ * every browser reload restarts the intro.
  */
 export default function RetroEntrance({ children }) {
   const reduced = useMemo(prefersReducedMotion, [])
@@ -34,18 +35,9 @@ export default function RetroEntrance({ children }) {
 
   return (
     <>
-      {children}
+      {entered && children}
       {!entered && (
-        <Suspense
-          fallback={
-            <div className="retro-loading">
-              <div className="retro-loading-inner">
-                <span className="retro-loading-mark">dq</span>
-                <p>loading the room…</p>
-              </div>
-            </div>
-          }
-        >
+        <Suspense fallback={null}>
           <RetroComputerIntro onEnter={finish} reduced={reduced} />
         </Suspense>
       )}

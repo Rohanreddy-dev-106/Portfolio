@@ -58,37 +58,3 @@
 @media (prefers-reduced-motion: reduce) {
   .retro-overlay.exit { animation-duration: 0.01s; }
 }
-
-/* loading state while the 3D chunk streams in */
-.retro-loading {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: grid;
-  place-items: center;
-  background: #05060a;
-  color: #9b9bb0;
-  font: 13px/1.5 "JetBrains Mono", ui-monospace, Menlo, monospace;
-  letter-spacing: 0.08em;
-}
-
-.retro-loading-inner { text-align: center; }
-
-.retro-loading-mark {
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  margin: 0 auto 14px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #8b5cf6, #c8f04a);
-  color: #0a0a0f;
-  font: 900 22px/1 ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: -0.04em;
-  animation: retroPulse 1.4s ease-in-out infinite;
-}
-
-@keyframes retroPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.7; transform: scale(0.96); }
-}

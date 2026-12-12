@@ -87,7 +87,7 @@ export default function RetroComputerIntro({ onEnter, reduced = false }) {
         shadows
         dpr={dpr}
         frameloop={paused ? 'never' : 'always'}
-        camera={{ position: [1.4, 1.95, 4.5], fov: 48, near: 0.05, far: 40 }}
+        camera={{ position: [2.4, 1.8, 2.2], fov: 48, near: 0.05, far: 40 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => gl.setClearColor('#05060a')}
       >
